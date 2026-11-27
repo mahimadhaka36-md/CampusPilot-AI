@@ -1,0 +1,765 @@
+import {
+  Assignment,
+  AttendanceRecord,
+  CalendarEvent,
+  Club,
+  ClubTask,
+  Exam,
+  ExamTopic,
+  FocusSession,
+  Notification,
+  Profile,
+  StudySession,
+  Subject,
+  TimetableEntry,
+  UserPreferences,
+} from '@campuspilot/shared';
+
+export const DEMO_USER_ID = 'demo-student-btech-cse';
+
+export interface UserDataset {
+  profile: Profile;
+  preferences: UserPreferences;
+  subjects: Subject[];
+  timetable: TimetableEntry[];
+  assignments: Assignment[];
+  exams: Exam[];
+  examTopics: ExamTopic[];
+  clubs: Club[];
+  clubTasks: ClubTask[];
+  calendarEvents: CalendarEvent[];
+  studySessions: StudySession[];
+  attendanceRecords: AttendanceRecord[];
+  focusSessions: FocusSession[];
+  notifications: Notification[];
+  aiConversations: Array<{
+    id: string;
+    user_id: string;
+    role: 'user' | 'assistant';
+    content: string;
+    proposed_actions?: Array<{
+      id: string;
+      action_type: 'reschedule_week' | 'create_assignment' | 'create_event' | 'generate_exam_plan';
+      summary: string;
+      payload: Record<string, unknown>;
+      applied: boolean;
+    }>;
+    provider_mode: 'live_ai' | 'rule_fallback';
+    created_at: string;
+  }>;
+}
+
+function isoAtOffset(baseDate: Date, dayOffset: number, hour: number, minute = 0): string {
+  const d = new Date(baseDate);
+  d.setDate(d.getDate() + dayOffset);
+  d.setHours(hour, minute, 0, 0);
+  return d.toISOString();
+}
+
+function dateStrAtOffset(baseDate: Date, dayOffset: number): string {
+  const d = new Date(baseDate);
+  d.setDate(d.getDate() + dayOffset);
+  return d.toISOString().slice(0, 10);
+}
+
+export function createDemoDataset(referenceDate = new Date()): UserDataset {
+  const nowIso = referenceDate.toISOString();
+  const uid = DEMO_USER_ID;
+
+  const profile: Profile = {
+    id: uid,
+    email: 'arjun.mehta@demo.campuspilot.ai',
+    full_name: 'Arjun Mehta',
+    university: 'National Institute of Technology',
+    degree: 'B.Tech Computer Science & Engineering',
+    semester: 'Semester 5',
+    academic_goals:
+      'Maintain 8.8+ CGPA, complete DBMS & ML projects early, and lead IEEE Hackathon logistics smoothly.',
+    onboarding_completed: true,
+    is_demo: true,
+    created_at: nowIso,
+    updated_at: nowIso,
+  };
+
+  const preferences: UserPreferences = {
+    id: 'pref-demo',
+    user_id: uid,
+    timezone: 'Asia/Kolkata',
+    wake_time: '07:00',
+    sleep_time: '23:30',
+    preferred_study_start: '17:30',
+    preferred_study_end: '22:30',
+    daily_study_hours_target: 4,
+    study_session_duration_min: 50,
+    break_duration_min: 10,
+    meal_breaks: [
+      { label: 'Breakfast', start: '08:00', end: '08:30' },
+      { label: 'Lunch', start: '13:00', end: '13:45' },
+      { label: 'Dinner', start: '20:00', end: '20:45' },
+    ],
+    daily_availability: {
+      Monday: true,
+      Tuesday: true,
+      Wednesday: true,
+      Thursday: true,
+      Friday: true,
+      Saturday: true,
+      Sunday: true,
+    },
+    updated_at: nowIso,
+  };
+
+  const subjects: Subject[] = [
+    {
+      id: 'subj-dsa',
+      user_id: uid,
+      name: 'Data Structures and Algorithms',
+      code: 'CS301',
+      color: '#6366f1',
+      faculty_name: 'Dr. Kavita Rao',
+      required_attendance_pct: 75,
+      total_lectures: 28,
+      attended_lectures: 24,
+      created_at: nowIso,
+    },
+    {
+      id: 'subj-dbms',
+      user_id: uid,
+      name: 'Database Management Systems',
+      code: 'CS302',
+      color: '#8b5cf6',
+      faculty_name: 'Prof. R. Subramanian',
+      required_attendance_pct: 75,
+      total_lectures: 26,
+      attended_lectures: 19,
+      created_at: nowIso,
+    },
+    {
+      id: 'subj-os',
+      user_id: uid,
+      name: 'Operating Systems',
+      code: 'CS303',
+      color: '#06b6d4',
+      faculty_name: 'Dr. Ananya Sen',
+      required_attendance_pct: 75,
+      total_lectures: 25,
+      attended_lectures: 17, // 68% - below 75%! Needs catch-up!
+      created_at: nowIso,
+    },
+    {
+      id: 'subj-ml',
+      user_id: uid,
+      name: 'Machine Learning',
+      code: 'CS304',
+      color: '#10b981',
+      faculty_name: 'Dr. Vikramaditya Nair',
+      required_attendance_pct: 75,
+      total_lectures: 22,
+      attended_lectures: 19,
+      created_at: nowIso,
+    },
+    {
+      id: 'subj-prob',
+      user_id: uid,
+      name: 'Probability and Statistics',
+      code: 'MA301',
+      color: '#f59e0b',
+      faculty_name: 'Prof. S. Kulkarni',
+      required_attendance_pct: 80,
+      total_lectures: 24,
+      attended_lectures: 20,
+      created_at: nowIso,
+    },
+  ];
+
+  const timetable: TimetableEntry[] = [
+    {
+      id: 'tt-1',
+      user_id: uid,
+      subject_id: 'subj-dsa',
+      subject_name: 'Data Structures and Algorithms',
+      day_of_week: 'Monday',
+      start_time: '09:00',
+      end_time: '10:00',
+      classroom: 'LH-204',
+      faculty_name: 'Dr. Kavita Rao',
+      is_recurring: true,
+      created_at: nowIso,
+    },
+    {
+      id: 'tt-2',
+      user_id: uid,
+      subject_id: 'subj-dbms',
+      subject_name: 'Database Management Systems',
+      day_of_week: 'Monday',
+      start_time: '11:00',
+      end_time: '12:00',
+      classroom: 'LH-102',
+      faculty_name: 'Prof. R. Subramanian',
+      is_recurring: true,
+      created_at: nowIso,
+    },
+    {
+      id: 'tt-3',
+      user_id: uid,
+      subject_id: 'subj-os',
+      subject_name: 'Operating Systems',
+      day_of_week: 'Tuesday',
+      start_time: '10:00',
+      end_time: '11:00',
+      classroom: 'LH-201',
+      faculty_name: 'Dr. Ananya Sen',
+      is_recurring: true,
+      created_at: nowIso,
+    },
+    {
+      id: 'tt-4',
+      user_id: uid,
+      subject_id: 'subj-ml',
+      subject_name: 'Machine Learning',
+      day_of_week: 'Tuesday',
+      start_time: '15:00',
+      end_time: '16:30',
+      classroom: 'AI Lab-3',
+      faculty_name: 'Dr. Vikramaditya Nair',
+      is_recurring: true,
+      created_at: nowIso,
+    },
+    {
+      id: 'tt-5',
+      user_id: uid,
+      subject_id: 'subj-prob',
+      subject_name: 'Probability and Statistics',
+      day_of_week: 'Wednesday',
+      start_time: '09:00',
+      end_time: '10:00',
+      classroom: 'MB-108',
+      faculty_name: 'Prof. S. Kulkarni',
+      is_recurring: true,
+      created_at: nowIso,
+    },
+    {
+      id: 'tt-6',
+      user_id: uid,
+      subject_id: 'subj-dsa',
+      subject_name: 'Data Structures and Algorithms',
+      day_of_week: 'Thursday',
+      start_time: '14:00',
+      end_time: '15:30',
+      classroom: 'CS Lab-1',
+      faculty_name: 'Dr. Kavita Rao',
+      is_recurring: true,
+      created_at: nowIso,
+    },
+    {
+      id: 'tt-7',
+      user_id: uid,
+      subject_id: 'subj-dbms',
+      subject_name: 'Database Management Systems',
+      day_of_week: 'Friday',
+      start_time: '10:00',
+      end_time: '11:30',
+      classroom: 'LH-102',
+      faculty_name: 'Prof. R. Subramanian',
+      is_recurring: true,
+      created_at: nowIso,
+    },
+  ];
+
+  const assignments: Assignment[] = [
+    {
+      id: 'asgn-dbms',
+      user_id: uid,
+      subject_id: 'subj-dbms',
+      subject_name: 'Database Management Systems',
+      title: 'B+ Tree & Query Optimization Lab Assignment',
+      description: 'Implement B+ Tree index insertion/lookup and analyze SQL execution plans.',
+      deadline: isoAtOffset(referenceDate, 2, 23, 59),
+      estimated_minutes: 180,
+      priority: 'critical',
+      status: 'in_progress',
+      attachment_name: 'dbms_lab4_spec.pdf',
+      source: 'manual',
+      completed_at: null,
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: 'asgn-dsa',
+      user_id: uid,
+      subject_id: 'subj-dsa',
+      subject_name: 'Data Structures and Algorithms',
+      title: 'Dynamic Programming & Graph Shortest Paths Problem Set',
+      description: 'Solve 6 competitive problems covering Dijkstra, Bellman-Ford, and bitmask DP.',
+      deadline: isoAtOffset(referenceDate, 4, 21, 0),
+      estimated_minutes: 150,
+      priority: 'high',
+      status: 'pending',
+      attachment_name: null,
+      source: 'manual',
+      completed_at: null,
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: 'asgn-ml',
+      user_id: uid,
+      subject_id: 'subj-ml',
+      subject_name: 'Machine Learning',
+      title: 'Regularized Logistic Regression & ROC Analysis Notebook',
+      description: 'Evaluate L1/L2 logistic regression on credit-risk dataset with cross-validation.',
+      deadline: isoAtOffset(referenceDate, 6, 23, 59),
+      estimated_minutes: 120,
+      priority: 'medium',
+      status: 'pending',
+      attachment_name: null,
+      source: 'manual',
+      completed_at: null,
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: 'asgn-os-unfinished',
+      user_id: uid,
+      subject_id: 'subj-os',
+      subject_name: 'Operating Systems',
+      title: 'CPU Scheduling Simulator (MLFQ & Round Robin)',
+      description: 'Missed yesterday evening session; needs 90 mins to finish deadlock test cases.',
+      deadline: isoAtOffset(referenceDate, 1, 18, 0),
+      estimated_minutes: 90,
+      priority: 'high',
+      status: 'overdue',
+      attachment_name: 'os_scheduler_rubric.pdf',
+      source: 'manual',
+      completed_at: null,
+      created_at: isoAtOffset(referenceDate, -3, 10, 0),
+      updated_at: nowIso,
+    },
+    {
+      id: 'asgn-prob-done',
+      user_id: uid,
+      subject_id: 'subj-prob',
+      subject_name: 'Probability and Statistics',
+      title: 'Hypothesis Testing & Chi-Square Worksheet',
+      description: 'Completed statistical inference tutorial sheet 3.',
+      deadline: isoAtOffset(referenceDate, -1, 17, 0),
+      estimated_minutes: 60,
+      priority: 'low',
+      status: 'completed',
+      attachment_name: null,
+      source: 'manual',
+      completed_at: isoAtOffset(referenceDate, -1, 16, 20),
+      created_at: isoAtOffset(referenceDate, -4, 9, 0),
+      updated_at: nowIso,
+    },
+  ];
+
+  const exams: Exam[] = [
+    {
+      id: 'exam-dsa',
+      user_id: uid,
+      subject_id: 'subj-dsa',
+      subject_name: 'Data Structures and Algorithms',
+      title: 'DSA Mid-Semester Examination',
+      exam_date: isoAtOffset(referenceDate, 8, 9, 30),
+      venue: 'Examination Hall A',
+      syllabus_summary: 'Divide & Conquer, Greedy Algorithms, Dynamic Programming, Shortest Paths & MST',
+      available_daily_minutes: 100,
+      difficulty: 'hard',
+      created_at: nowIso,
+    },
+    {
+      id: 'exam-prob',
+      user_id: uid,
+      subject_id: 'subj-prob',
+      subject_name: 'Probability and Statistics',
+      title: 'Probability & Statistics Quiz 2',
+      exam_date: isoAtOffset(referenceDate, 5, 11, 0),
+      venue: 'MB-108',
+      syllabus_summary: 'Random Variables, Central Limit Theorem, Confidence Intervals',
+      available_daily_minutes: 60,
+      difficulty: 'medium',
+      created_at: nowIso,
+    },
+  ];
+
+  const examTopics: ExamTopic[] = [
+    {
+      id: 'et-1',
+      exam_id: 'exam-dsa',
+      user_id: uid,
+      title: 'Dynamic Programming on Trees & DAGs',
+      chapter: 'Chapter 4',
+      difficulty: 'hard',
+      status: 'in_progress',
+      is_weak: true,
+      estimated_minutes: 90,
+      completed_minutes: 30,
+      created_at: nowIso,
+    },
+    {
+      id: 'et-2',
+      exam_id: 'exam-dsa',
+      user_id: uid,
+      title: 'Graph Algorithms (Dijkstra, Bellman-Ford, Floyd-Warshall)',
+      chapter: 'Chapter 5',
+      difficulty: 'hard',
+      status: 'not_started',
+      is_weak: true,
+      estimated_minutes: 90,
+      completed_minutes: 0,
+      created_at: nowIso,
+    },
+    {
+      id: 'et-3',
+      exam_id: 'exam-dsa',
+      user_id: uid,
+      title: 'Greedy Interval Scheduling & Huffman Coding',
+      chapter: 'Chapter 3',
+      difficulty: 'medium',
+      status: 'revised',
+      is_weak: false,
+      estimated_minutes: 60,
+      completed_minutes: 60,
+      created_at: nowIso,
+    },
+    {
+      id: 'et-4',
+      exam_id: 'exam-prob',
+      user_id: uid,
+      title: 'Central Limit Theorem & Sampling Distributions',
+      chapter: 'Unit 3',
+      difficulty: 'medium',
+      status: 'not_started',
+      is_weak: false,
+      estimated_minutes: 60,
+      completed_minutes: 0,
+      created_at: nowIso,
+    },
+  ];
+
+  const clubs: Club[] = [
+    {
+      id: 'club-ieee',
+      user_id: uid,
+      name: 'IEEE Student Branch',
+      role: 'Technical Coordinator',
+      color: '#7c3aed',
+      description: 'Organizing Campus HackSprint, AI workshops, and weekly dev meetups.',
+      created_at: nowIso,
+    },
+  ];
+
+  // Create a deliberate scheduling conflict today/tomorrow between an academic block & IEEE meeting!
+  const clubTasks: ClubTask[] = [
+    {
+      id: 'ct-1',
+      club_id: 'club-ieee',
+      user_id: uid,
+      club_name: 'IEEE Student Branch',
+      title: 'IEEE HackSprint Sponsorship & Venue Sync',
+      task_type: 'meeting',
+      start_time: isoAtOffset(referenceDate, 0, 15, 30),
+      end_time: isoAtOffset(referenceDate, 0, 16, 30),
+      location: 'SAC Seminar Room 2',
+      priority: 'high',
+      status: 'pending',
+      notes: 'Overlaps intentionally with afternoon ML Lab / review block to demonstrate conflict detection.',
+      created_at: nowIso,
+    },
+    {
+      id: 'ct-2',
+      club_id: 'club-ieee',
+      user_id: uid,
+      club_name: 'IEEE Student Branch',
+      title: 'Prepare Git & API Workshop Slide Deck',
+      task_type: 'event_prep',
+      start_time: isoAtOffset(referenceDate, 3, 18, 30),
+      end_time: isoAtOffset(referenceDate, 3, 19, 45),
+      location: 'Hostel Common Room / Remote',
+      priority: 'medium',
+      status: 'in_progress',
+      notes: 'Draft starter repo and slides for first-year attendees.',
+      created_at: nowIso,
+    },
+  ];
+
+  // Build initial calendar events for this week including a visible conflict today at 15:30-16:30!
+  const calendarEvents: CalendarEvent[] = [
+    {
+      id: 'ev-class-today-1',
+      user_id: uid,
+      title: 'CS301: Data Structures & Algorithms',
+      category: 'class',
+      start_time: isoAtOffset(referenceDate, 0, 9, 0),
+      end_time: isoAtOffset(referenceDate, 0, 10, 0),
+      location: 'LH-204',
+      description: 'Lecture with Dr. Kavita Rao',
+      is_locked: true,
+      is_completed: true,
+      is_recurring: true,
+      linked_subject_id: 'subj-dsa',
+      source: 'timetable',
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: 'ev-class-today-2',
+      user_id: uid,
+      title: 'CS304: Machine Learning Lab',
+      category: 'class',
+      start_time: isoAtOffset(referenceDate, 0, 15, 0),
+      end_time: isoAtOffset(referenceDate, 0, 16, 30),
+      location: 'AI Lab-3',
+      description: 'Fixed lab session — overlaps with IEEE HackSprint sync!',
+      is_locked: true,
+      is_completed: false,
+      is_recurring: true,
+      linked_subject_id: 'subj-ml',
+      source: 'timetable',
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: 'ev-club-conflict',
+      user_id: uid,
+      title: 'IEEE HackSprint Sponsorship & Venue Sync',
+      category: 'club',
+      start_time: isoAtOffset(referenceDate, 0, 15, 30),
+      end_time: isoAtOffset(referenceDate, 0, 16, 30),
+      location: 'SAC Seminar Room 2',
+      description: 'IEEE Student Branch coordination meeting',
+      is_locked: false,
+      is_completed: false,
+      is_recurring: false,
+      linked_club_task_id: 'ct-1',
+      source: 'club',
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: 'ev-study-dbms',
+      user_id: uid,
+      title: 'Study: B+ Tree & Query Optimization Lab',
+      category: 'study',
+      start_time: isoAtOffset(referenceDate, 0, 18, 0),
+      end_time: isoAtOffset(referenceDate, 0, 19, 30),
+      location: 'Central Library Quiet Zone',
+      description: 'Focused work on DBMS Lab 4',
+      is_locked: false,
+      is_completed: false,
+      is_recurring: false,
+      linked_assignment_id: 'asgn-dbms',
+      linked_subject_id: 'subj-dbms',
+      source: 'ai_planner',
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: 'ev-exam-dsa',
+      user_id: uid,
+      title: 'DSA Mid-Semester Examination',
+      category: 'exam',
+      start_time: isoAtOffset(referenceDate, 8, 9, 30),
+      end_time: isoAtOffset(referenceDate, 8, 11, 30),
+      location: 'Examination Hall A',
+      description: 'Chapters 1–5',
+      is_locked: true,
+      is_completed: false,
+      is_recurring: false,
+      linked_exam_id: 'exam-dsa',
+      linked_subject_id: 'subj-dsa',
+      source: 'manual',
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: 'ev-tomorrow-os',
+      user_id: uid,
+      title: 'CS303: Operating Systems',
+      category: 'class',
+      start_time: isoAtOffset(referenceDate, 1, 10, 0),
+      end_time: isoAtOffset(referenceDate, 1, 11, 0),
+      location: 'LH-201',
+      description: 'Lecture with Dr. Ananya Sen',
+      is_locked: true,
+      is_completed: false,
+      is_recurring: true,
+      linked_subject_id: 'subj-os',
+      source: 'timetable',
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+  ];
+
+  const studySessions: StudySession[] = [
+    {
+      id: 'ss-missed-os',
+      user_id: uid,
+      title: 'Finish OS CPU Scheduling Simulator',
+      subject_id: 'subj-os',
+      subject_name: 'Operating Systems',
+      assignment_id: 'asgn-os-unfinished',
+      planned_start: isoAtOffset(referenceDate, -1, 19, 0),
+      planned_end: isoAtOffset(referenceDate, -1, 20, 30),
+      actual_minutes: 0,
+      status: 'missed',
+      notes: 'Missed due to late lab wrap-up — ready for dynamic rescheduling.',
+      created_at: isoAtOffset(referenceDate, -2, 10, 0),
+    },
+    {
+      id: 'ss-done-prob',
+      user_id: uid,
+      title: 'Probability Worksheet 3 Practice',
+      subject_id: 'subj-prob',
+      subject_name: 'Probability and Statistics',
+      assignment_id: 'asgn-prob-done',
+      planned_start: isoAtOffset(referenceDate, -1, 15, 0),
+      planned_end: isoAtOffset(referenceDate, -1, 16, 0),
+      actual_minutes: 60,
+      status: 'completed',
+      notes: 'Completed all chi-square exercises.',
+      created_at: isoAtOffset(referenceDate, -2, 10, 0),
+    },
+    {
+      id: 'ss-today-dbms',
+      user_id: uid,
+      title: 'DBMS B+ Tree Implementation',
+      subject_id: 'subj-dbms',
+      subject_name: 'Database Management Systems',
+      assignment_id: 'asgn-dbms',
+      planned_start: isoAtOffset(referenceDate, 0, 18, 0),
+      planned_end: isoAtOffset(referenceDate, 0, 19, 30),
+      actual_minutes: 0,
+      status: 'scheduled',
+      notes: 'Primary priority block tonight.',
+      created_at: nowIso,
+    },
+  ];
+
+  const attendanceRecords: AttendanceRecord[] = [
+    {
+      id: 'att-1',
+      user_id: uid,
+      subject_id: 'subj-os',
+      date: dateStrAtOffset(referenceDate, -2),
+      status: 'absent',
+      notes: 'Missed due to hackathon prep',
+      created_at: nowIso,
+    },
+    {
+      id: 'att-2',
+      user_id: uid,
+      subject_id: 'subj-dsa',
+      date: dateStrAtOffset(referenceDate, -1),
+      status: 'present',
+      notes: 'Graph algorithms lecture',
+      created_at: nowIso,
+    },
+    {
+      id: 'att-3',
+      user_id: uid,
+      subject_id: 'subj-dbms',
+      date: dateStrAtOffset(referenceDate, -1),
+      status: 'present',
+      notes: 'Indexing & hashing',
+      created_at: nowIso,
+    },
+  ];
+
+  const focusSessions: FocusSession[] = [
+    {
+      id: 'fs-1',
+      user_id: uid,
+      task_title: 'Hypothesis Testing & Chi-Square Worksheet',
+      subject_name: 'Probability and Statistics',
+      assignment_id: 'asgn-prob-done',
+      duration_minutes: 50,
+      mode: 'focus',
+      completed: true,
+      started_at: isoAtOffset(referenceDate, -1, 15, 0),
+      ended_at: isoAtOffset(referenceDate, -1, 15, 50),
+    },
+    {
+      id: 'fs-2',
+      user_id: uid,
+      task_title: 'Dynamic Programming on Trees Revision',
+      subject_name: 'Data Structures and Algorithms',
+      duration_minutes: 45,
+      mode: 'focus',
+      completed: true,
+      started_at: isoAtOffset(referenceDate, -2, 18, 0),
+      ended_at: isoAtOffset(referenceDate, -2, 18, 45),
+    },
+    {
+      id: 'fs-3',
+      user_id: uid,
+      task_title: 'DBMS B+ Tree Node Splitting Draft',
+      subject_name: 'Database Management Systems',
+      assignment_id: 'asgn-dbms',
+      duration_minutes: 25,
+      mode: 'focus',
+      completed: true,
+      started_at: isoAtOffset(referenceDate, 0, 11, 15),
+      ended_at: isoAtOffset(referenceDate, 0, 11, 40),
+    },
+  ];
+
+  const notifications: Notification[] = [
+    {
+      id: 'notif-1',
+      user_id: uid,
+      title: 'Schedule Conflict Detected Today',
+      message: 'IEEE HackSprint Sync (15:30–16:30) overlaps with CS304 Machine Learning Lab (15:00–16:30).',
+      type: 'conflict',
+      is_read: false,
+      created_at: nowIso,
+    },
+    {
+      id: 'notif-2',
+      user_id: uid,
+      title: 'OS Attendance Below 75% Threshold',
+      message: 'Operating Systems attendance is 68.0% (17/25). Attend the next 6 lectures without missing.',
+      type: 'attendance',
+      is_read: false,
+      created_at: nowIso,
+    },
+    {
+      id: 'notif-3',
+      user_id: uid,
+      title: 'Unfinished Task Ready to Reschedule',
+      message: 'CPU Scheduling Simulator (90 min) was missed yesterday. Use Replan My Week to slot it safely.',
+      type: 'deadline',
+      is_read: false,
+      created_at: nowIso,
+    },
+  ];
+
+  return {
+    profile,
+    preferences,
+    subjects,
+    timetable,
+    assignments,
+    exams,
+    examTopics,
+    clubs,
+    clubTasks,
+    calendarEvents,
+    studySessions,
+    attendanceRecords,
+    focusSessions,
+    notifications,
+    aiConversations: [
+      {
+        id: 'ai-welcome-demo',
+        user_id: uid,
+        role: 'assistant',
+        content:
+          'Welcome back, Arjun! I reviewed your B.Tech CSE Semester 5 schedule. You have 1 critical overlap today at 15:30 (ML Lab vs IEEE Sync), 1 unfinished OS assignment from yesterday, and OS attendance at 68%. Ask me what to study first or click "Replan My Week" to fix your week.',
+        provider_mode: 'rule_fallback',
+        created_at: nowIso,
+      },
+    ],
+  };
+}

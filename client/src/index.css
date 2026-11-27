@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 248 33% 99%;
+    --foreground: 224 71% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71% 4%;
+    --primary: 271 81% 56%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 250 20% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --muted: 250 16% 95%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 268 85% 96%;
+    --accent-foreground: 271 81% 48%;
+    --border: 240 13% 91%;
+    --input: 240 13% 88%;
+    --ring: 271 81% 56%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 232 28% 7%;
+    --foreground: 210 40% 98%;
+    --card: 232 24% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 232 24% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 271 85% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 232 20% 16%;
+    --secondary-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --muted: 232 18% 16%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 268 45% 20%;
+    --accent-foreground: 270 90% 82%;
+    --border: 232 18% 19%;
+    --input: 232 18% 21%;
+    --ring: 271 85% 65%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased transition-colors duration-200;
+    background-image: radial-gradient(
+      ellipse at top,
+      rgba(99, 102, 241, 0.06),
+      transparent 55%
+    );
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  .dark body {
+    @apply bg-background text-foreground;
+    background-image: radial-gradient(
+      ellipse at top,
+      rgba(147, 51, 234, 0.08),
+      transparent 55%
+    );
+  }
+}
+
+/* Custom Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.28);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(147, 51, 234, 0.5);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.32);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.55);
+}
+
+/* Glassmorphism & Brand Utilities */
+@layer utilities {
+  .glass {
+    @apply bg-white/70 dark:bg-slate-900/65 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-sm;
+  }
+
+  .glass-card {
+    @apply bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-purple-500/15 dark:border-purple-400/15 shadow-lg shadow-purple-950/5 dark:shadow-black/30;
+  }
+
+  .glass-panel {
+    @apply bg-gradient-to-br from-white/85 to-purple-50/60 dark:from-slate-900/80 dark:to-indigo-950/40 backdrop-blur-xl border border-purple-200/60 dark:border-purple-800/30;
+  }
+
+  .brand-gradient {
+    @apply bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600;
+  }
+
+  .brand-gradient-text {
+    @apply bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-500 bg-clip-text text-transparent;
+  }
+}
+
+/* FullCalendar theme refinements */
+.fc {
+  --fc-border-color: hsl(var(--border));
+  --fc-page-bg-color: transparent;
+  --fc-today-bg-color: rgba(147, 51, 234, 0.06);
+  --fc-now-indicator-color: #ef4444;
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+}
+
+.fc .fc-button-primary {
+  background-color: hsl(var(--secondary));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+  font-weight: 500;
+  border-radius: 0.5rem;
+  text-transform: capitalize;
+}
+
+.fc .fc-button-primary:hover,
+.fc .fc-button-primary.fc-button-active {
+  background-color: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: white;
+}
+
+.fc .fc-timegrid-slot {
+  height: 2.5rem;
+}
+
+.fc-event {
+  border-radius: 0.5rem !important;
+  padding: 2px 4px !important;
+  border: none !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
