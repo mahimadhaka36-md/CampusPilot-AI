@@ -68,7 +68,19 @@ export function createServerApp() {
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
+// Serve React frontend in production
+if (env.nodeEnv === 'production') {
+    const clientDist = path.resolve(
+        path.dirname(new URL(import.meta.url).pathname),
+        '../../client/dist'
+    );
 
+    app.use(express.static(clientDist));
+
+    app.get(/.*/, (_req, res) => {
+        res.sendFile(path.join(clientDist, 'index.html'));
+    });
+}
   // Centralized error handler
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
     const status = (err as { status?: number }).status || 400;
